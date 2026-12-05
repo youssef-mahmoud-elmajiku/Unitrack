@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Semester {
+  id         String   @id @default(cuid())
+  name       String
+  startDate  DateTime
+  endDate    DateTime
+  isActive   Boolean  @default(false)
+  courses    Course[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Course {
+  id            String     @id @default(cuid())
+  name          String
+  code          String
+  professorName String?
+  colorTag      String?
+  creditHours   Int?
+  roomLocation  String?
+  semesterId    String
+  semester      Semester   @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  lectures      Lecture[]
+  tasks         Task[]
+  materials     Material[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model Lecture {
+  id          String   @id @default(cuid())
+  title       String
+  date        DateTime
+  startTime   String
+  endTime     String
+  dayOfWeek   Int
+  isRecurring Boolean  @default(false)
+  room        String?
+  notes       String?
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  type        String   // assignment, quiz, project
+  deadline    DateTime
+  priority    String   // high, medium, low
+  status      String   // pending, in-progress, completed
+  gradeWeight Float?
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Material {
+  id           String   @id @default(cuid())
+  title        String
+  fileUrl      String
+  contentType  String   // pdf, video, code, link
+  uploadDate   DateTime @default(now())
+  aiSummary    String?
+  extractedText String?
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
